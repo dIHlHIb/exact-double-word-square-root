@@ -1,0 +1,311 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts}
+\setlength{\textwidth}{156mm}
+\setlength{\textheight}{239mm}
+\setlength{\oddsidemargin}{1.6mm}
+\setlength{\topmargin}{-10mm}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{24pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{myheadings}
+\raggedbottom
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1\fi
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15\fi
+\ifdefined\pdftrailerid \pdftrailerid{}\fi
+\newcommand{\RN}{\operatorname{RN}}
+\newcommand{\Fast}{\operatorname{FastTwoSum}}
+\newcommand{\Two}{\operatorname{TwoSum}}
+\newcommand{\Prod}{\operatorname{TwoProd}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\done}{\unskip\nobreak\hfill$\square$}
+\newcommand{\para}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\review}[1]{\par\smallskip{\small\textbf{Authorship and review.}
+AI systems were used extensively to produce the proofs, programs and text. #1
+No human expert or journal has reviewed this work.\par}}
+\newcommand{\heading}[2]{%
+\markright{\footnotesize dIHlHIb\hfill #1\hfill}%
+{\raggedright\LARGE\bfseries #2\par}\smallskip
+{\large dIHlHIb}\hfill December 2026\par
+\smallskip\hrule\medskip}
+\newcommand{\fma}{\operatorname{FMA}}
+\newcommand{\ufp}{\operatorname{ufp}}
+\pdfinfo{/Title (The unique worst case of double-word square root at each precision) /Author (dIHlHIb)}
+\begin{document}
+\heading{The worst case of SQRTDWtoDW}{The unique worst case of double-word\\ square root at each precision}
+
+\textbf{Abstract.}
+Lef\`evre, Louvet, Muller, Picot and Rideau give a relative error bound
+of $(25/8)u^2$ for their Algorithm 8 and exhibit a family approaching
+it. We prove that their family already maximizes the relative error at
+each binary precision $p\ge5$. The only freedom is scaling the input
+by a power of four. With $u=2^{-p}$, nearest-even rounding, normalized
+inputs and unbounded exponents, the exact maximum is
+\[
+ \frac{1+7u/2-6u^2}{\sqrt{1+7u-6u^2}}-1 .
+\]
+We localize all possible maximizers to a short list of high words.
+A tie then determines the congruence class of the low word. The proof
+for $p\ge7$ is analytic. At five and six bits a finite comparison of
+32 rounding cells completes the argument.
+
+\section{Prior bounds and the finite maximum}
+Lef\`evre et al. \cite[Algorithm 8, Theorem 3.6]{l} analyze the
+double-word square root \texttt{SQRTDWtoDW}. Their sharpness argument
+uses the high word $1+6u$ and the low word $u-6u^2$. They compute
+the resulting error, including its first two nonzero terms,
+\[
+                \tfrac{25}{8}u^2-\tfrac{343}{8}u^3+O(u^4).
+\]
+This settles the best leading coefficient. The algorithm and the
+bound are also discussed in the survey \cite{b}. Kairn
+\cite{k} gives a Rocq proof with additional terms for gradual
+underflow. These results provide the starting point here.
+
+Our question is whether some other input does better at a given
+precision, or achieves exactly the same error. We found no earlier
+determination of the finite maximum or the equality cases. The distinction
+matters most at low precision. For instance, at five bits the coefficient
+of the exact maximum in units of $u^2$ is about $2.048$.
+
+\review{An independent AI review re-derived the proof, had one
+justification in Section 4 corrected, and confirmed the maximum
+and its uniqueness for $5\le p\le8$ with a separate exact program.}
+\newpage
+\section{Model and theorem}
+The format consists of zero and signed $M2^j$ with integers $M,j$,
+$2^{p-1}\le M<2^p$. Let $\RN$ round to nearest with ties to an even
+significand. Put $N=2^p$, $u=1/N$ and $g=u^2$.
+The input words $x,a$ are format numbers with $X=x+a>0$ and
+$\RN(X)=x$. Each indicated rounding below is separate. In particular
+$e$ uses one fused operation.
+\begin{equation}\label{alg}
+\begin{aligned}
+ s&=\RN(\sqrt{x}), & e&=\RN(x-s^2),\\
+ r&=\RN(e+a), & b&=\RN(r/(2s)),\\
+ h&=\RN(s+b), & l&=\RN(b-\RN(h-s)),\qquad Z=h+l .
+\end{aligned}
+\end{equation}
+The last sum is real. Write $T=\sqrt X$.
+
+\para{Theorem}
+For $p\ge5$, the maximum of $|Z/T-1|$ is $Z_*/\sqrt{X_*}-1$, where
+\[
+ X_*=1+7u-6g,\qquad Z_*=1+7u/2-6g .
+\]
+Equality holds precisely for $(x,a)=4^j(1+6u,u-6g)$, $j\in\mathbb Z$.
+
+\para{The known example}
+The indicated pair with $j=0$ is normalized. Squaring $1+u$ and
+$1+3u$ puts $s$ at $1+2u$. Then $e=2u-4g$ and $e+a=3u-10g$.
+The even endpoint of this tie is $r=3u-8g$. Thus
+\[
+ r/(2s)=3u/2-7g+\frac{14g}{N+2},\qquad b=3u/2-6g,
+\]
+since the spacing is $2g$. The final pair has exact sum $Z_*$,
+as also follows from the general argument below.
+
+\para{Useful lower bounds}
+Let $C=(Z_*/\sqrt{X_*}-1)/g$. Rationalizing the numerator gives
+\[
+ C=\frac{25/4-42u+36g}{X_*+Z_*\sqrt{X_*}}
+ >\frac{25/4-42u+36g}{2+14u}>\frac{25-343u}{8}.
+\]
+Indeed $Z_*^2-X_*=(25/4-42u+36g)g>0$ and
+$X_*+Z_*^2<2+14u$. In particular $C>2.79$ for $p\ge7$.
+At $p=5,6$ we have $C>4095/2000$ and $C>5/2$ respectively,
+by squaring $Z_*>(1+C_0g)\sqrt{X_*}$ for each proposed lower bound $C_0$.
+\newpage
+\section{Separating the two roundings}
+Scaling by $4^j$ commutes with \eqref{alg}, scaling each output word by
+$2^j$. Hence assume $1\le x<4$. Then $1\le s\le2$,
+$|s-\sqrt x|\le u$ and $|a|\le Bu$ with $B=1$ for $x<2$ and
+$B=2$ otherwise. Recall that on $[D,2D)$ for a binary power $D$,
+the spacing is $2Du$ and rounding through magnitude $2D$ costs at
+most $Du$.
+
+Both $x$ and $s^2$ are multiples of $4g$. Since
+$|x-s^2|\le4u$, their difference is representable, so $e=x-s^2$.
+Define
+\[
+ E=(r-e-a)/g,\qquad H=(b-r/(2s))/g.
+\]
+For $x<2$, $|e+a|\le(2s+u+1)u<4u$ since $s<\sqrt2+u$,
+so $|E|\le2$. Otherwise $|e+a|\le6u$ and $|E|\le4$.
+
+In either case $|r|\le(2s+B+5u)u<4su$. For $B=2$ use
+$s\ge\sqrt2-u>4/3$. Therefore $|H|\le1$ and $|b|\le2u<s$.
+The last two roundings form FastTwoSum, so $Z=s+b$ by the
+error-free sum theorem \cite[Section 5]{b}. The identity
+$T^2=s^2+e+a$ now gives
+\begin{equation}\label{budget}
+ \frac{Z-T}{gT}=\frac{1}{T}
+ \left(\frac{((T-s)/u)^2+E}{2s}+H\right).
+\end{equation}
+
+\para{Underestimates cannot win}
+For $x=1$, $s=1$, $e=0$, $r=a$, $b=a/2$. Thus the right side of
+\eqref{budget} is nonnegative and below one since $|T-1|\le u/(1+T)$
+and $T>1/2$. For $1<x<2$ we have $T>1$ and the right side is
+at least $-2$. For $x\ge2$ both $s,T>4/3$, so it is at least
+$-(1+2/s)/T>-2$. This proves that any maximizer must overestimate.
+
+\para{A uniform separation for $p\ge7$}
+If $x\ge2$, then $|T-s|\le u+2u/(T+\sqrt x)<7u/4$.
+Consequently the right side of \eqref{budget} is bounded by
+\[
+ \frac34\left(1+\frac38\left(4+\frac{49}{16}\right)\right)<2.79.
+\]
+It remains to consider $1<x<2$, where $|T-s|<3u/2$.
+\newpage
+\section{Uniqueness from seven bits}
+Assume $p\ge7$ and $(Z-T)/(gT)\ge C$. By Section 3, $1<x<2$.
+It follows from \eqref{budget} that
+\[
+           (Z-T)/(gT) \le (1+17/(8s))/T .
+\]
+Write $s=1+2ku$. If $k\ge5$, use $T>s-3u/2$ to bound this by
+\[
+ \frac{1+17/(8(1+10u))}{1+17u/2}<\frac{25-343u}{8}.
+\]
+Clearing denominators reduces the strict inequality to
+$79-8441u-58310u^2>0$, true for $u\le1/128$.
+At $k=0$ the division is exact and the bound falls to $17/8$.
+Thus $1\le k\le4$.
+
+\para{Forcing the tie}
+If $|a|\le u/2$ then $|T-s|\le5u/4$ and the right side of
+\eqref{budget} is at most $1+(25/16+2)/2<2.79$. Hence $|a|>u/2$,
+making $a$ a multiple of $g$. Also $E>1$, since otherwise the
+bound is $1+(9/4+1)/2$. Thus $|e+a|>2u$, and the spacing of
+$4g$ forces $E=2$.
+
+Since $(2k+1)^2<N$, the only multiples of $2u$ strictly between
+$(s-u)^2$ and $(s+u)^2$ are $1+4ku$ and $1+(4k+2)u$.
+Neither endpoint is on the grid. The first choice gives
+$|e|=4k^2g\le u/2$, which is impossible. Therefore
+\[
+ x=1+(4k+2)u,\qquad e=2u-4k^2g,\qquad a=u-Ag>0 .
+\]
+Here $0<A<N/2$ is integral since $x$ has odd significand.
+Since $e+a>2u$, the upward tie puts $r$ on the $8g$ grid by the even rule, hence
+$A\equiv 2-4k^2\pmod8$. Also $e+a>0$ so $T>s$.
+
+\para{Excluding $k\ge2$}
+We would have $s\ge S=1+4u$ and $A\ge2$. Moreover $T\ge S+u$. For
+$k=2$ this holds since $X=1+10u+a$ and $a>u/2>25g$, and for $k\ge3$
+since $T>s\ge1+6u$. Hence
+$(T-s)/u=(e+a)/(u(T+s))\le(3-18u)/(2S+u)$.
+The resulting bound in \eqref{budget} satisfies
+\[
+ \frac{1+\big(2+((3-18u)/(2S+u))^2\big)/(2S)}{S+u}
+ <\frac{25-343u}{8}.
+\]
+After clearing positive factors this is
+$156-16315u-132722u^2-456507u^3-555660u^4>0$.
+It suffices to substitute $u=1/128$.
+\newpage
+\para{Finishing $k=1$}
+Now $A\equiv6\pmod8$. Put $M=4+A/2$, an odd integer. Then
+\[
+ \frac r{2s}=\frac{3u}2-Mg+\frac{2M}{N+2}g .
+\]
+Here $0<2M/(N+2)<1$ since $A<N/2$. On the grid of
+spacing $2g$ above $u$, this gives $b=3u/2-(M-1)g$. Hence
+\[
+ X=1+7u-Ag,\qquad Z=1+7u/2-(3+A/2)g .
+\]
+The derivative of this expression for $Z/\sqrt X$ with respect to
+real $A$ is $g(Z-X)/(2X^{3/2})<0$ throughout $0<A<N/2$.
+The least allowed $A$ is 6, giving the unique maximizer.\done
+
+\section{Five and six bits}
+Here we give the finite comparison in full. Every square-root comparison
+below can be made by squaring nonnegative rationals. Let $C_0$ be the
+lower bound in Section 2 for the relevant precision.
+
+\para{One interval per high word}
+For each of the $N$ choices of $x$ in $[1,4)$, use
+$-D\le a\le B u$ where $D=Bu$ except $D=u$ at $x=2$.
+This enlarged range includes every normalized low word.
+Set
+\[
+ L=\frac{\lfloor4096\sqrt{x-D}\rfloor}{4096},\qquad
+ U=\frac{\lceil4096\sqrt{x+Bu}\rceil}{4096}.
+\]
+Use $R=2$ if $\max(|e-D|,|e+Bu|)\le4u$ and $R=4$ otherwise.
+Use $J=0$ if $s=1$, $J=1$ otherwise. From \eqref{budget}, discard
+the high word when
+\[
+ V=\frac{1}{L}\left(\frac{\max(s-L,U-s)^2/g+R}{2s}+J\right)<C_0 .
+\]
+The table gives all survivors and the largest discarded value of $V$.
+\begin{center}
+\begin{tabular}{rrrrl}
+\hline
+$p$ & Discarded & Largest $V$ & Its $x$ & Surviving $x$\\\hline
+5 & 30 & $8514/4159$ & $17/16$ & $1+6u,\ 1+10u$\\
+6 & 62 & $206728/90725$ & $11/8$ & $1+6u,\ 1+10u$\\\hline
+\end{tabular}
+\end{center}
+For both survivors $e>u$ and $T>s>1$. If $r\le2su$, then
+$0<e+a\le2su+2g$ and $H\le1/2$. Thus \eqref{budget} gives at most
+$((1+u)^2+2)/2+1/2<4095/2000$.
+\newpage
+\para{One low word per rounding cell}
+For each survivor, let $r=mg$ with $m$ running from $2s/u+4$ in
+steps of four. Set $d=(m-2)g-e$ and stop when $d\ge u$.
+Here $d>0$ is the lower midpoint for rounding $e+a$ to $r$,
+translated to the low word coordinate. It is a format value since
+it is a multiple of $g$ below $u$. If $8\mid m$, take $a=d$.
+Otherwise take the immediate successor of $d$, namely
+$d+2u\,2^{\lfloor\log_2d\rfloor}$. Drop $a\ge u$, since both high
+words have odd significand. These choices are the least admissible
+lows for their cells. All larger lows in the same cell give the same
+$Z$ and strictly larger $T$, hence can be dropped.
+
+Compare $W=(Z^2/X-1)/g$, which strictly increases with $Z/T$.
+The table gives the two largest values per row and the argument of
+the larger one. Thus each row maximum is strict.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+\hline
+$p$ & $(x-1)/u$ & Cells & $m$ & $a/g$ & Max $W$ & Second $W$\\\hline
+5 & 6  & 6  & 88  & 26 & $2546/621$ & $4496/1247$\\
+5 & 10 & 2  & 80  & 30 & $728/229$ & $2692/1371$\\
+6 & 6  & 14 & 184 & 58 & $11474/2269$ & $2122/453$\\
+6 & 10 & 10 & 168 & 54 & $11392/2395$ & $3352/797$\\\hline
+\end{tabular}
+\end{center}
+The unique winner in each case has $x=1+6u$ and $a=u-6g$.\done
+
+\section{Reproduction and limits}
+Run \texttt{sh reproduce.sh}. The rational checker verifies both
+tables, the polynomial differences and the example at every precision
+from 5 to 200. A separate integer enumeration covers all lows at
+$p=5,\ldots,8$, using monotonicity on $[-g,g]$ as described in the
+README. Native binary64 agrees with the rational computation on both
+output words. At $p=53$ the coefficient $C$ is about $3.12499999999999524$.
+
+\para{Limits}
+This proof assumes ties to even and unbounded exponents. It does not
+address underflow, overflow, an extra rounding of the pair or other
+square-root algorithms. The finite cases are reproducible calculations.
+The proof has not been formalized.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{l} V. Lef\`evre, N. Louvet, J.-M. Muller, J. Picot and L. Rideau.
+Accurate calculation of Euclidean norms using double-word arithmetic.
+\emph{ACM Trans. Math. Softw.} 49(1), 2023. doi:10.1145/3568672.
+\bibitem{b} S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller.
+Floating-point arithmetic. \emph{Acta Numerica} 32, 203--290, 2023.
+\bibitem{k} Kairn. \texttt{proofs/theories/Sqrt2.v}.
+\texttt{github.com/danielepanozzo/kairn}.\hfill\break
+Consulted in December 2026.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript by its title and author handle."
+type: software
+authors:
+  - name: "dIHlHIb"
+title: "Reproduction materials for The unique worst case of double-word square root at each precision"
+license: "MIT"
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "dIHlHIb"
+  title: "The unique worst case of double-word square root at each precision"
+  year: 2026
+  license: "CC-BY-4.0"
