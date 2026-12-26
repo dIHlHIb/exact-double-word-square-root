@@ -2,6 +2,8 @@
 
 [Paper](paper.pdf) · [LaTeX source](paper.tex) · [Binary64 inputs](vectors.csv)
 
+**Lean status.** The main theorem is proved in Lean for every p ≥ 5 in a normalized integer form (1 ≤ x < 4, squared ratios). The passage to real square roots and the scaling by powers of four are not formalized. See [Lean verification](#lean-verification).
+
 ## Prior work
 
 [Lefèvre, Louvet, Muller, Picot and Rideau, Algorithm 8 and Theorem 3.6](https://doi.org/10.1145/3568672) proved the bound (25/8)u². Their [sharpness calculation](https://www.academia.edu/143587102/Accurate_Calculation_of_Euclidean_Norms_Using_Double_word_Arithmetic) gives the input and the output used below, including the expansion (25/8)u² − (343/8)u³ + O(u⁴). This already establishes asymptotic optimality. [Kairn, Sqrt2.v](https://github.com/danielepanozzo/kairn/blob/main/proofs/theories/Sqrt2.v) proves a bound including gradual underflow. See also [Boldo et al.](https://guillaume.melquiond.fr/doc/23-actanum.pdf).
@@ -46,6 +48,10 @@ With N = 2ᵖ and g = u², the C program visits every normalized low of magnitud
 | 8 | 557,056 | 2,048 | 1 |
 
 The integer unit is 1/V with V = 4N⁴ ≤ 2³⁴. Input words and box endpoints are multiples of 2/N³. Rounding preserves this grid. A nonzero correction before division has magnitude at least 2/N³, so the quotient magnitude is at least 1/(2N³). Thus one spacing after rounding still spans at least one integer unit. Direct products for the squared ratio comparisons are bounded by 64V³, within signed 128-bit range. The lower comparison also fits since N⁴ = V/4.
+
+## Lean verification
+
+Lean proves the main theorem for every p ≥ 5 in a normalized integer model. It does not prove the statement about real square roots directly. Run `sh check.sh` with Lean 4.19.0 and Std. For 1 ≤ x < 4, Lean proves the bound on Z²/X, the exact equality condition, strict separation of underestimates and attainment in the same nearest-even model. The model includes every rounding in the algorithm and permits arbitrary dyadic denominators for the low word. The real interpretation of the squared comparisons and the scaling by powers of four are argued only on paper. The paper was written before this addition. Its sentence "The proof has not been formalized" refers to the paper's proof. See [STATUS.md](STATUS.md).
 
 ## Limits
 
