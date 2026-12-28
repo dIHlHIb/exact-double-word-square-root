@@ -34,7 +34,11 @@ No human expert or journal has reviewed this work.\par}}
 \smallskip\hrule\medskip}
 \newcommand{\fma}{\operatorname{FMA}}
 \newcommand{\ufp}{\operatorname{ufp}}
+\ifdefined\pdfinfo
 \pdfinfo{/Title (The unique worst case of double-word square root at each precision) /Author (dIHlHIb)}
+\else\ifdefined\XeTeXversion
+\AtBeginDocument{\special{pdf:docinfo <</Title (The unique worst case of double-word square root at each precision) /Author (dIHlHIb)>>}}
+\fi\fi
 \begin{document}
 \heading{The worst case of SQRTDWtoDW}{The unique worst case of double-word\\ square root at each precision}
 
@@ -295,7 +299,11 @@ output words. At $p=53$ the coefficient $C$ is about $3.12499999999999524$.
 This proof assumes ties to even and unbounded exponents. It does not
 address underflow, overflow, an extra rounding of the pair or other
 square-root algorithms. The finite cases are reproducible calculations.
-The proof has not been formalized.
+For $p\ge5$ Lean proves the maximum, attainment and the equality
+condition at every dyadic scale in the scaled execution model. It
+compares absolute relative errors using rational cuts. Choosing the
+input binade and a common dyadic denominator for the rounding grids
+remains a matter of representation, as described in \texttt{STATUS.md}.
 
 \begin{thebibliography}{9}
 \small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}

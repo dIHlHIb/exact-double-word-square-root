@@ -51,7 +51,7 @@ The integer unit is 1/V with V = 4N⁴ ≤ 2³⁴. Input words and box endpoints
 
 ## Lean verification
 
-Run `nice -n 15 sh check.sh core` with Lean 4.19.0 and Std. Omit `core` to add the three mutation tests. The normalized proof supplies squared comparisons and a winning trace. The scaled theorem proves nearest root rounding by comparison with all competing significands, cancels the scale in the actual operations, and orders the full absolute relative errors. It supplies an attaining trace at every scale. [STATUS.md](STATUS.md) describes the dyadic representation and its limits. The paper predates the formalization.
+Run `nice -n 15 sh check.sh core` with Lean 4.19.0 and Std. Omit `core` to add the three mutation tests. The normalized proof supplies squared comparisons and a winning trace. The scaled theorem proves nearest root rounding by comparison with all competing significands, cancels the scale in the actual operations, and orders the full absolute relative errors. It supplies an attaining trace at every scale. [STATUS.md](STATUS.md) describes the dyadic representation and its limits. Section 6 of the paper describes the scope of the formalization.
 
 ## Limits
 
@@ -59,6 +59,6 @@ The proof for p ≥ 7 is analytic. The five- and six-bit endpoints use a reprodu
 
 ## Authorship, review and license
 
-Author dIHlHIb. AI systems were used extensively to produce the proofs, programs and text. An independent AI review re-derived the proof, had one justification in Section 4 corrected, and confirmed the maximum and its uniqueness for 5 ≤ p ≤ 8 with a separate exact program. No human expert or journal has reviewed this work.
+Author dIHlHIb. AI systems wrote the proofs, programs and text. An independent AI review re-derived the proof, had one justification in Section 4 corrected, and confirmed the maximum and its uniqueness for 5 ≤ p ≤ 8 with a separate exact program. No human or journal has reviewed this work.
 
 [License](LICENSE) covers code under MIT and paper and prose under CC BY 4.0. [Citation metadata](CITATION.cff).
