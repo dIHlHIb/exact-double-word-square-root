@@ -5,21 +5,27 @@ export LC_ALL=C
 work=.proof-check-$$
 mkdir "$work"
 export LEAN_PATH="$PWD/$work"
-trap 'rm -f "$work"/Mutant.lean "$work"/output "$work"/Maximum.olean "$work"/Small.olean; rmdir "$work"' 0
+cleanup() {
+    for f in "$work"/Mutant.lean "$work"/output "$work"/*.olean; do
+        test ! -f "$f" || unlink "$f"
+    done
+    rmdir "$work"
+}
+trap cleanup 0
 trap 'exit 1' HUP INT TERM
 run() {
     lean "$@"
 }
 build() {
     case "$1" in
-        lean/Maximum.lean|lean/Small.lean)
+        lean/Maximum.lean|lean/Small.lean|lean/Theorem.lean|lean/Values.lean|lean/ZOrder.lean|lean/ZScale.lean)
             module=${1#lean/}
             run -j1 -R lean -o "$work/${module%.lean}.olean" "$1" ;;
         *) run -j1 "$1" ;;
     esac
 }
 run --version | grep 'version 4\.19\.0[ ,)]'
-for f in lean/*.lean; do
+for f in lean/Cells.lean lean/Maximum.lean lean/Small.lean lean/Theorem.lean lean/Values.lean lean/ZOrder.lean lean/ZScale.lean lean/ZTheorem.lean; do
     if grep -nE '(^|[^a-zA-Z0-9_])(sorry|admit|axiom|unsafe|implemented_by|native_decide|notation|extern|opaque|sorryAx)([^a-zA-Z0-9_]|$)' "$f"; then
         echo "Disallowed declaration or proof in $f" >&2
         exit 1
@@ -43,6 +49,7 @@ for f in lean/*.lean; do
     ' "$f" "$work/output"
     grep -q '^#print axioms ' "$f"
 done
+if test "${1:-}" = core; then exit 0; fi
 mutate() {
     src=lean/$1.lean
     sed "$2" "$src" > "$work/Mutant.lean"

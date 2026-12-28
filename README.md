@@ -2,7 +2,7 @@
 
 [Paper](paper.pdf) · [LaTeX source](paper.tex) · [Binary64 inputs](vectors.csv)
 
-**Lean status.** The main theorem is proved in Lean for every p ≥ 5 in a normalized integer form (1 ≤ x < 4, squared ratios). The passage to real square roots and the scaling by powers of four are not formalized. See [Lean verification](#lean-verification).
+**Lean status.** [Square.RealError.maximum](lean/ZTheorem.lean) proves the maximum and the exact equality condition for every p ≥ 5 at all dyadic scales in the [scaled execution model](lean/Values.lean). It represents real square roots and absolute errors by comparisons with every rational test point. See [Lean verification](#lean-verification).
 
 ## Prior work
 
@@ -51,7 +51,7 @@ The integer unit is 1/V with V = 4N⁴ ≤ 2³⁴. Input words and box endpoints
 
 ## Lean verification
 
-Lean proves the main theorem for every p ≥ 5 in a normalized integer model. It does not prove the statement about real square roots directly. Run `sh check.sh` with Lean 4.19.0 and Std. For 1 ≤ x < 4, Lean proves the bound on Z²/X, the exact equality condition, strict separation of underestimates and attainment in the same nearest-even model. The model includes every rounding in the algorithm and permits arbitrary dyadic denominators for the low word. The real interpretation of the squared comparisons and the scaling by powers of four are argued only on paper. The paper was written before this addition. Its sentence "The proof has not been formalized" refers to the paper's proof. See [STATUS.md](STATUS.md).
+Run `nice -n 15 sh check.sh core` with Lean 4.19.0 and Std. Omit `core` to add the three mutation tests. The normalized proof supplies squared comparisons and a winning trace. The scaled theorem proves nearest root rounding by comparison with all competing significands, cancels the scale in the actual operations, and orders the full absolute relative errors. It supplies an attaining trace at every scale. [STATUS.md](STATUS.md) describes the dyadic representation and its limits. The paper predates the formalization.
 
 ## Limits
 

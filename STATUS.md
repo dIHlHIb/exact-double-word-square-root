@@ -2,14 +2,24 @@
 
 dIHlHIb
 
-**Main theorem: proved in a normalized integer model, not for real inputs.** For every p ≥ 5, `Square.all_precisions` proves the Section 2 maximum and its unique maximizer for 1 ≤ x < 4 with squared ratios. Interpreting this for real square roots, real-format executions and scaling by powers of four is NOT covered.
+**Scaled maximum.** For every p ≥ 5, `Square.RealError.maximum` proves the proposition `exactMaximum p` in [Values.lean](lean/Values.lean). The representation uses integer coordinates for dyadic words and rational cuts for real magnitudes. The extension was AI-generated and has had no human review.
 
 Use Lean 4.19.0 with Std. Run `sh check.sh` for the proofs, printed dependencies and three negative tests. No uses of `native_decide`. MIT covers code and tests, CC BY 4.0 covers text.
 
 ## The Section 2 maximum
 
 - **PROVED** — `Square.all_precisions` proves the normalized squared-ratio bound for every p ≥ 5, both directions of equality, positivity and strict separation of underestimates. `Square.winner` supplies normalized inputs satisfying all the hypotheses and producing the proposed output at every such precision. Both use `Square.Algorithm`. The concrete traces in `Square.Endpoints.small_example` and `Square.operations_example` illustrate the five-bit and seven-bit cases.
-- **PROVED in part** — the theorem for arbitrary real inputs. Interpreting squared comparisons as comparisons of real square roots, clearing denominators for a real-format execution and scaling by powers of four are **NOT covered**.
+- **PROVED** in the scaled format model. [ZOrder.lean](lean/ZOrder.lean) defines the order argument for all rational tests, with an explicit separating rational when a squared inequality is strict. [ZScale.lean](lean/ZScale.lean) proves the midpoint comparison and the equivalence of the physical and normalized rounding cells. [ZTheorem.lean](lean/ZTheorem.lean) combines these with the normalized theorem and the winning trace.
+
+## Reading the scaled statement
+
+Write λ = u/v with u and v positive integer powers of two. This ranges over all integer powers of two, including negative exponents. The input words have values λ²x/n² and λ²a/(n²z). The first is in [λ²,4λ²), and x is a multiple of four on the binary high-word grid. The root word is λs/n, and the output words are λH/(n²z) and λL/(n²z). The common power-of-two denominator z is arbitrary. It must clear every dyadic mesh in the run. This permits arbitrarily tiny nonzero low words.
+
+The root comparison uses the physical high word. Each even index from n through 2n competes with s. A closed midpoint tie would imply equality of an odd square with a multiple of four. The proof excludes it. For the other roundings, `clearFactor` preserves the exact binade, midpoint and parity tests. In particular, the division guard uses the scaled residual divided by twice the scaled root.
+
+For a positive rational R, `above R i j` tests i/j < √R and `below` tests √R < i/j on nonnegative rational arguments. With positive output Z and input X, `error (ratio X Z)` is the set of nonnegative rationals strictly below |Z/√X−1|. Set inclusion gives the bound. Equality is equivalent to the two physical input words being λ² times the stated pair. The reference ratio squared is U²/(4n²D). The proof `transfer` also shows that this ratio exceeds one.
+
+**Representation boundary.** The input binade and common dyadic denominator are part of the representation. Choosing the binade for a given external binary format value and taking a common denominator for finitely many dyadic meshes are conventional encodings explained here. Lean does not construct them from an independent real-number or hardware floating-point library. It reasons about every trace satisfying the format rules and proves existence for the winning pair. It does not prove totality of a separate executable implementation.
 
 Take n = N = 2^p, g = u². The high x is in units of g and s in units of u. For a, e, r, b, H, d and L use units of g/z, where z is a positive power of two chosen to clear all word and mesh denominators. H and L are the two returned words and d the intermediate rounded difference. With X = xz+a and Z = H+L in these coordinates the physical squared ratio is Z²/(n²Xz). `U n` is twice the winning output in g units. `D n` is the winning input in g units. The target squared ratio is U²/(4n²D).
 
